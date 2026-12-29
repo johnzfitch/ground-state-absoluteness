@@ -10,6 +10,7 @@ authors:
     orcid: "https://orcid.org/0009-0007-7953-1531"
 version: 1.0.0
 date-released: 2026-12-29
+doi: 10.5281/zenodo.25745563
 repository-code: "https://github.com/johnzfitch/ground-state-absoluteness"
 license:
   - CC-BY-4.0
@@ -22,6 +23,7 @@ keywords:
   - "Petersson weight"
 preferred-citation:
   type: article
+  doi: 10.5281/zenodo.25745563
   title: "Ground-State Absoluteness: Why identity crystallizes: convergence, inertia, and modal isolation in Petersson-weighted spectral memory"
   authors:
     - family-names: Fitch
