@@ -1,0 +1,863 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage{etch-math}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\sess}{\mathcal{S}}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\abs}[1]{\lvert #1 \rvert}
+\newcommand{\ip}[2]{\langle #1,\, #2 \rangle}
+\DeclareMathOperator{\Var}{Var}
+
+% One counter for every numbered statement, so that no two printed labels carry
+% the same number and the numbering other papers cite is kept.
+\makeatletter
+\let\c@definition\c@tcb@cnt@theorem
+\let\c@remark\c@tcb@cnt@theorem
+\makeatother
+
+% summary panel on the kit's secondary plate
+\newtcolorbox{summarybox}[1][]{esmath-thmbox-mid, title={#1}}
+
+\hypersetup{
+  pdftitle={Ground-State Absoluteness: Why identity crystallizes: convergence, inertia, and modal isolation in Petersson-weighted spectral memory},
+  pdfauthor={John Zachary Fitch}}
+
+\begin{document}
+
+\begin{center}
+\estitle{Ground-State Absoluteness}\\[4pt]
+\essubtitle{Why identity crystallizes: convergence, inertia, and modal isolation in Petersson-weighted spectral memory}\\[10pt]
+{\eshead\normalsize John Zachary Fitch}\\[3pt]
+{\footnotesize Independent Researcher \,\textperiodcentered\, \texttt{zack@internetuniverse.org} \,\textperiodcentered\, ORCID \href{https://orcid.org/0009-0007-7953-1531}{0009-0007-7953-1531}}\\[3pt]
+{\eshead\footnotesize March 2026, revised December 2026}
+\end{center}
+
+\esrule
+\begin{abstract}
+\noindent
+A chat system that remembers its user can combine the records of past sessions into
+one weighted record, called a shadow.  We study what happens to the identity
+component of a Petersson-weighted shadow as sessions accumulate.  The identity component
+is the content of the shadow as seen through the positive top eigenmode of the
+reconstruction kernel.
+We separate three effects: convergence of the coefficient to the persistent signal,
+noise reduction through the effective sample size, and bounds on the error in the
+other modes.
+
+The effective sample size is the number of equally weighted sessions that would give the
+same noise.  The weight parameter~$k$ controls what happens to it in the long run.  For
+$k = 2$ all sessions count the same, the effective sample size is the number~$N$ of sessions,
+and the variance of the identity coefficient falls as $O(1/N)$.  For $k < 2$ newer
+sessions count more.  If the sessions are equally spaced, the effective sample
+size then saturates at $(1+\rho)/(1-\rho)$, where $\rho$ is the ratio of
+successive weights, so a fixed variance remains.
+
+If the errors of different sessions are uncorrelated, the mean-square error of the
+identity coefficient is exactly the squared common
+bias of the reconstruction plus the per-session variance divided by the effective
+sample size.  No energy bound controls that error.  The energy measures how fast an
+error changes with recency, and an error in the ground state of the recency operator
+does not change at all, so its energy is zero.  The spectral gap bounds only the error
+outside the ground state, and only when that error has no jumps between sessions.
+
+As a consequence, each target noise level has a smallest admissible~$k$, given in
+closed form.  A scope is the range that a memory covers, such as a user or a
+project, and a scope whose target needs more effective samples needs a
+larger~$k$.  This is the part of the monotone principle of the paper \emph{Scoped
+Spectral Memory} that concerns~$k$.
+\end{abstract}
+
+\smallskip
+\noindent\textit{2020 Mathematics Subject Classification:} 11F37, 68T07.\\
+\textit{Keywords:} ground-state absoluteness, spectral gap, modal isolation,
+effective sample size, Petersson measure.
+
+\newpage
+
+
+%% =======================================================================
+\section{Setup}
+\label{sec:setup}
+%% =======================================================================
+
+A session with a user says something about the user and something about that day.  So
+one session gives a noisy picture of the user, and a chat system that wants to
+remember them can average over many sessions.
+
+How much the average helps depends on the weights.  Suppose there is one
+session a day, the noise in one session is as large as the identity that we
+want to estimate, and the noise in different sessions is uncorrelated.  If all
+sessions count the same, the noise in the average of 40 sessions is $1/\sqrt{40}$ of
+the identity, about 16\%.  After 1000 sessions it is 3\%, and it keeps falling.
+
+Now let newer sessions count more.  The \emph{recency} of a session is a number that
+is~1 for the newest session and smaller for older ones, and the default weight in this
+series of papers is its square root.  Let the recency halve about every seven days.  Then a
+session from a week ago counts 0.7 times as much as today's, and one from four weeks
+ago 0.25 times.  After 1000 sessions this average is as noisy as an equal average of
+about 40, and it stays there, because the old sessions have almost no weight left.
+
+The weight parameter~$k$ decides which of the two happens.  For $k = 2$ all
+sessions count the same and the noise goes to zero.  We then say that the
+estimate \emph{crystallizes}.  For $k < 2$ and sessions at equal steps of time, the
+number of sessions that count has a limit, and some noise remains.  In return, the
+estimate follows the user when the user changes.  So at equal steps of time the estimate
+crystallizes for $k = 2$ and for no smaller~$k$ (\cref{thm:convergence}), and
+\cref{rem:k_controls} shows the same for all sessions that keep a least distance in time.  The
+default $k = 3/2$ of this series is the second example above: with it the estimate does not
+crystallize.
+
+We work within the spectral framework of~\cite{fitch2026shadow}
+and~\cite{fitch2026scoped}.  Write $y$ for the recency.  Combined with weights, the
+sessions form a function of~$y$, their \emph{shadow}.  The recency operator, which we
+need for the error bounds in \cref{sec:isolation}, is $L_k u = -y^{2-k}(y^k u')'$
+(\cite{fitch2026shadow}, Definition~5.1).  It is the automorphic Laplacian~$\Delta_k$ acting on functions of
+$y = \operatorname{Im}\tau$ alone (\cite{fitch2026shadow}, Remark~5.2; see also
+the Completion Theorem of~\cite{fitch2026classical}).  If you do not know this
+Laplacian, you need only the formula.  This paper studies how stable the identity
+component of the shadow becomes as sessions accumulate.
+
+\paragraph{Sessions.}
+There are $N$ past sessions.  Session~$j$ took place at time~$t_j$ and has an
+embedding $\mathbf{h}_j \in \RR^d$.  Its recency is
+$y_j = e^{-\alpha(t_N - t_j)}$, where $\alpha > 0$ is a decay constant.  All
+recencies lie in an interval $[\epsilon,Y]$, with the newest session at $Y = 1$ and
+$\epsilon > 0$ below the oldest.
+
+The Petersson weight of session~$j$ is $w_j = W_j/S_N$, where
+$W_j = y_j^{2-k}$ and $S_N = \sum_{j=1}^N W_j$.  So the weights add up to~1.  For
+example, a session with recency~$1/4$ has $W_j = 1$ at $k = 2$, as much as the
+newest session, and $W_j = 1/2$ at the default $k = 3/2$.  For sessions equally
+spaced in time these weights represent the integral against the Petersson
+measure $y^{k-2}dy$ only at $k = 3/2$ (\cite{fitch2026shadow}, Remark~4.2).  There they
+agree with the weights in the algorithm of \emph{Shadow KV}~\cite{fitch2026skv}, which are the masses of the
+sessions under this measure.  The results below use only the form of the weights.
+
+\paragraph{Identity.}
+The identity component is the part of the shadow in its simplest mode, mode~0.  A
+function of recency is a sum of simpler shapes called \emph{modes}, like the overtones
+of a string.  Mode~0 has the same sign everywhere, so content that all sessions share
+adds up in it.  Every other mode changes sign.
+
+The modes come from the kernel that reconstructs the shadow.  In the log-recency
+$\log y$ the history is an interval of length~$L = \log(Y/\epsilon)$.  Let
+$T_{\mathrm{PT}}$ be the reconstruction kernel operator on this interval,
+convolution by the bell-shaped function $(2\cosh(u/2))^{-k}$.  It has eigenvalues
+$\sigma_0 > \sigma_1 > \cdots > 0$ and orthonormal eigenfunctions $\psi_n$, and
+$\psi_n$ is mode~$n$.  The reconstruction with regularization $\lambda > 0$ keeps
+the fraction $F_n = \sigma_n/(\sigma_n+\lambda)$ of mode~$n$, which we call its
+\emph{fidelity} (\cite{fitch2026shadow}, RKHS fidelity hierarchy).  A larger~$\lambda$
+compresses more: it keeps less of every mode.
+
+So the \emph{identity component} is the projection onto~$\psi_0$, which is strictly
+positive.  In the variable $y$ we write $\psi_0$ also for the function
+$y^{-(k-1)/2}\,\psi_0(\log y)$, of norm one in $L^2(d\mu_k)$, where
+$d\mu_k = y^{k-2}dy$.
+
+A ground state is the eigenvector with the lowest eigenvalue.  Since $\sigma_0$ is
+the largest eigenvalue of $T_{\mathrm{PT}}$, $\psi_0$ is the ground state of
+$-\log T_{\mathrm{PT}}$, and this is the ground state of the title.  The operator
+$L_k$, with the Neumann conditions $u'(\epsilon) = u'(Y) = 0$ at the two ends of the
+history, has a ground state too.  This is $v_0$, the recency-invariant mode: it is
+constant in~$y$ and has the eigenvalue $\lambda_0 = 0$.  It is a different vector
+(\cite{fitch2026shadow}, Remark~5.4), and we first need it in \cref{sec:isolation}.
+
+We take one vector from each session.  Session $j$ occupies the interval
+$I_j = [y_{j-1},y_j)$, where $y_0 = \epsilon$, and contributes the
+$\psi_0$-weighted mean of its content over that interval,
+\[
+  h_{0,j} \coloneqq
+  \frac{\int_{I_j}\mathbf{h}_j(y)\,\psi_0(y)\,d\mu_k}
+       {\int_{I_j}\psi_0(y)\,d\mu_k},
+\]
+which is defined because $\psi_0 > 0$.  If the content is constant on~$I_j$, this
+mean is $\mathbf{h}_j$.  The identity coefficient of the combined shadow is the
+weighted mean of these vectors,
+\begin{equation}
+  c_0^{(N)} = \sum_{j=1}^N w_j\,h_{0,j}.
+  \label{eq:c0}
+\end{equation}
+The division by $\int_{I_j}\psi_0\,d\mu_k$ matters.  Without it, the integral over $I_j$
+would carry the length of $I_j$ as well as the weight~$w_j$.  For sessions
+equally spaced in time $\mu_k(I_j) \propto y_j^{k-1}$.  So even with a constant mode in
+place of $\psi_0$ the effective weights would be proportional to $y_j$ for every~$k$.
+Then the effective sample size of \cref{def:neff} would saturate even at $k=2$, with a
+limit of about~20 in the example at the start of this section.
+
+So $c_0^{(N)}$ is a weighted mean of per-session estimates, and it is not the
+$L^2(d\mu_k)$ coefficient of the shadow as a step function.  We use it as the
+model for mode~$0$ of the shadow: a shadow with profile $\psi_0$ and amplitude
+$c_0^{(N)}$, on which the reconstruction filter acts by the factor~$F_0$.
+
+\paragraph{Signal model.}
+We model the identity estimate of each session as the same vector plus noise:
+\begin{equation}
+  h_{0,j} = \mu_0 + \eta_j.
+  \label{eq:signal_model}
+\end{equation}
+Here $\mu_0 \in \RR^d$ is the true persistent identity, the same for all sessions
+of a given user.  The noise $\eta_j$ has mean zero, $\mathbb{E}[\eta_j] = 0$, and
+mean squared length $\mathbb{E}[\norm{\eta_j}^2] = \sigma_{\mathrm s}^2$.  The noise in two
+different sessions is uncorrelated:
+$\mathbb{E}[\eta_j \eta_{j'}^\top] = 0$ for $j \neq j'$.
+
+The assumption $\mu_0 \neq 0$ is the mathematical form of ``this user has a
+persistent identity.''  The noise $\eta_j$ captures how that identity shows up
+differently from session to session.  We measure noise relative to the length of the
+identity vector, so one session has the relative noise $\sigma_{\mathrm s}/\norm{\mu_0}$.
+
+
+%% =======================================================================
+\section{Three Mechanisms of Absoluteness}
+\label{sec:mechanisms}
+%% =======================================================================
+
+Three effects decide how stable the estimate $c_0^{(N)}$ is.  Averaging takes noise out.
+The weights decide how much of the noise can be taken out, and how far one new session
+moves the estimate.  An error in another mode does not enter mode~0.  We call the three
+together \emph{absoluteness}.
+
+\subsection{Mechanism 1: Convergence}
+
+Averaging reduces noise, and how much depends on the weights.  The variance of a
+weighted mean of uncorrelated vectors of equal variance is that variance times the sum
+of the squared weights.  Two sessions with weights $1/2$ and $1/2$ give the sum
+$1/2$.  With weights $3/4$ and $1/4$ the sum is $5/8$, so more noise is left.  As
+sessions accumulate, the sum goes to zero if all weights are equal.  It does not if the
+weights shrink by a fixed factor with every step back in time.
+
+An estimate that tends to $\mu_0$ is called \emph{consistent}, and the theorem uses two
+versions of this.  \emph{In probability} means that the chance of missing $\mu_0$ by more
+than any fixed distance goes to zero.  \emph{In mean square} means that the expected
+squared distance goes to zero, which is a stronger demand.  In part~(d),
+$1/N_{\mathrm{eff}}^\infty$ is the limit of the sum of the squared weights (\cref{thm:neff}).
+
+\begin{theorem}{Convergence of the identity coefficient}{convergence}
+Under the signal model~\eqref{eq:signal_model}:
+\begin{enumerate}[label=(\alph*)]
+\item $\mathbb{E}[c_0^{(N)}] = \mu_0$ for all~$N$
+  \quad\emph{(unbiased)}.
+\item $\Var(c_0^{(N)}) = \sigma_{\mathrm s}^2\,\sum_{j=1}^N w_j^2$
+  \quad\emph{(variance from weights)}.
+\item For $k = 2$: $c_0^{(N)} \to \mu_0$ in probability
+  \quad\emph{(consistent)}.
+\item For $k < 2$, equally spaced sessions and $\sigma_{\mathrm s} > 0$:
+  $\Var(c_0^{(N)}) \to \sigma_{\mathrm s}^2/N_{\mathrm{eff}}^\infty > 0$
+  \quad\emph{(unbiased but \textbf{not} consistent in mean square;
+  permanent uncertainty determined by inertia)}.
+  If the $\eta_j$ all have the same distribution, $c_0^{(N)}$ does not
+  converge to $\mu_0$ in probability either.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a): The weights add up to~1, so
+$\mathbb{E}[c_0^{(N)}] = \sum_j w_j\,\mathbb{E}[h_{0,j}]
+= \mu_0 \sum_j w_j = \mu_0$.
+
+(b): Write $\Var(X) = \mathbb{E}\norm{X - \mathbb{E}X}^2$.  The $\eta_j$ are
+uncorrelated, so
+$\Var(c_0^{(N)}) = \sum_j w_j^2\,\Var(h_{0,j})
+= \sigma_{\mathrm s}^2\,\sum_j w_j^2$.
+
+(c): For $k = 2$ all weights are $w_j = 1/N$, so $\sum w_j^2 = 1/N \to 0$.  By
+Chebyshev's inequality,
+$\Pr(\norm{c_0^{(N)} - \mu_0} > \varepsilon)
+\leq \sigma_{\mathrm s}^2/(N\varepsilon^2) \to 0$.  So the estimate is consistent.
+
+(d): For $k < 2$ we have $\sum w_j^2 = S_N^{-2}\sum W_j^2$.  Both sums converge
+geometrically, so $\sum w_j^2 \to \sum W_j^2/S_\infty^2
+= 1/N_{\mathrm{eff}}^\infty > 0$.  The variance does not go to zero, and the
+estimator is \emph{not} consistent in mean square.  An uncertainty of
+$\sigma_{\mathrm s}^2/N_{\mathrm{eff}}^\infty$ remains for good.  It is determined by
+the inertia of Definition~\ref{def:inertia}, which tends to~$\rho$: since
+$N_{\mathrm{eff}}^\infty = (1{+}\rho)/(1{-}\rho)$, the permanent noise is small when
+inertia is large ($\rho$ near~1).
+
+For the last statement, let a new session arrive.  It has unnormalized weight~$1$,
+and it multiplies the weights of the older ones by $\rho < 1$, so
+$S_{N+1}(c_0^{(N+1)} - \mu_0) = \eta_{N+1} + \rho\,S_N(c_0^{(N)} - \mu_0)$.
+If $c_0^{(N)} \to \mu_0$ in probability, then $\eta_{N+1} \to 0$ in
+probability, since $S_N$ converges.  When the $\eta_j$ all have the same
+distribution, this means $\eta_j = 0$ almost surely, which contradicts
+$\sigma_{\mathrm s} > 0$.
+\end{proof}
+
+
+\subsection{Mechanism 2: Effective Sample Size and Inertia}
+
+A mean with unequal weights is as noisy as an equal mean over fewer sessions.  For
+$N$ equal weights the sum of the squares is $1/N$.  So we read one over the sum of
+the squares as a number of sessions.  Two sessions with weights $3/4$ and $1/4$
+count as $1/(5/8) = 1.6$ sessions.
+
+\begin{definition}[Effective sample size]
+\label{def:neff}
+$N_{\mathrm{eff}} \coloneqq 1\big/\sum_{j=1}^N w_j^2$
+is the effective number of independent sessions contributing to
+the estimate.  It depends only on the weights, so it is the same for
+every mode.
+\end{definition}
+
+With this number, \cref{thm:convergence}(b) says that the variance of the identity
+coefficient is $\sigma_{\mathrm s}^2/N_{\mathrm{eff}}$.
+
+Now let the sessions come at equal steps of time.  With each step the unnormalized weight
+$W_j$ of every older session is multiplied by the same factor~$\rho$.  So these weights,
+counted back from the newest session, are $1, \rho, \rho^2, \dots$.  If $\rho = 1$, every
+session counts the same.  If $\rho < 1$, the weights add up to less than $1/(1-\rho)$
+however long the history is.  Then the oldest sessions count for almost nothing, and the
+effective sample size has a limit.
+
+\begin{theorem}{Effective sample size growth}{neff}
+For sessions uniformly spaced in time with interval $\Delta t$,
+indexed from the newest, so that $y_j = e^{-\alpha j\,\Delta t}$ for
+$j = 0, \dots, N-1$:
+
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{$k = 2$ (uniform weighting):}
+  $N_{\mathrm{eff}} = N$.  Linear growth, unbounded.
+
+\item \textbf{$k < 2$:}
+  $N_{\mathrm{eff}} \to N_{\mathrm{eff}}^\infty(k) \coloneqq
+  S_\infty^2\big/\sum_{j=0}^\infty W_j^2$, where
+  $S_\infty = (1 - \rho)^{-1}$ and $\sum W_j^2 = (1 - \rho^2)^{-1}$
+  with $\rho = e^{-\alpha(2-k)\Delta t}$.  Therefore:
+  \begin{equation}
+    N_{\mathrm{eff}}^\infty(k) = \frac{1 + \rho}{1 - \rho}.
+    \label{eq:neff_limit}
+  \end{equation}
+
+\item \textbf{Saturation rate:}
+  $N_{\mathrm{eff}}$ reaches $90\%$ of its limit at
+  $N_{90} = \log(19)/\bigl(\alpha(2{-}k)\Delta t\bigr)$ sessions, rounded up.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a): The weights $w_j = 1/N$ give $\sum w_j^2 = 1/N$, so $N_{\mathrm{eff}} = N$.
+
+(b): Here $W_j = \rho^j$ with $\rho = e^{-\alpha(2-k)\Delta t} < 1$.  So
+$S_\infty = \sum_{j=0}^\infty \rho^j = 1/(1-\rho)$ and
+$\sum_{j=0}^\infty W_j^2 = \sum \rho^{2j} = 1/(1-\rho^2)$.  Therefore
+$N_{\mathrm{eff}}^\infty = S_\infty^2 / \sum W_j^2
+= \frac{1}{(1-\rho)^2} \cdot (1-\rho^2)
+= \frac{1-\rho^2}{(1-\rho)^2}
+= \frac{(1-\rho)(1+\rho)}{(1-\rho)^2}
+= \frac{1+\rho}{1-\rho}$.
+
+(c): With $S_N = (1-\rho^N)/(1-\rho)$ and
+$\sum_{j<N} W_j^2 = (1-\rho^{2N})/(1-\rho^2)$,
+\[
+  N_{\mathrm{eff}} = \frac{1+\rho}{1-\rho}\cdot
+  \frac{1-\rho^N}{1+\rho^N}.
+\]
+The second factor is at least $0.9$ exactly when $\rho^N \leq 1/19$,
+that is, $N \geq \log(19)/\log(1/\rho)
+= \log(19)/\bigl(\alpha(2{-}k)\Delta t\bigr)$.
+\end{proof}
+
+\begin{remark}[What $k$ controls]
+\label{rem:k_controls}
+For $k < 2$ the limit $N_{\mathrm{eff}}^\infty(k) = (1+\rho)/(1-\rho)$ increases
+with~$k$, because $\rho$ does.  The table gives its value for one session a day and
+$\alpha\,\Delta t = 0.1$.  This is the decay of the example in \S\ref{sec:setup},
+where the recency halves about every seven days.
+
+\begin{center}\small
+\begin{tabular}{@{}cccl@{}}
+\toprule
+$k$ & $\rho$ & $N_{\mathrm{eff}}^\infty$ & Interpretation \\
+\midrule
+$1.25$ & $0.928$ & $27$ & Moderate averaging \\
+$1.5$  & $0.951$ & $40$ & Default \\
+$1.75$ & $0.975$ & $80$ & Strong averaging \\
+$1.9$  & $0.990$ & $200$ & Very strong averaging \\
+$2.0$  & $1.000$ & $\infty$ & Crystallization \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At $k = 1.5$, $N_{\mathrm{eff}}$ is within $10\%$ of its limit of 40~independent
+samples after 59~sessions.  The limiting relative noise is
+$\sigma_{\mathrm s}/(\norm{\mu_0}\sqrt{40}) \approx \sigma_{\mathrm s}/(6.3\,\norm{\mu_0})$.
+
+At $k = 1.9$ the estimate averages over $\sim$200 effective samples, and the
+relative noise is about $\sigma_{\mathrm s}/(14\,\norm{\mu_0})$.
+
+At $k = 2$ the averaging never stops.  After 1000~sessions
+$N_{\mathrm{eff}} = 1000$, and the relative noise is about
+$\sigma_{\mathrm s}/(32\,\norm{\mu_0})$.
+
+For $k > 2$ the weights grow with age, so the oldest sessions dominate.  Then
+$N_{\mathrm{eff}}$ saturates again, at $(\rho+1)/(\rho-1)$ with
+$\rho > 1$.  So $k = 2$ is the only weight with unbounded
+$N_{\mathrm{eff}}$, and we take $k \leq 2$.
+
+Equal steps are the best case for $k < 2$.  For example, take $k = 1.5$ and the decay of the
+table.  If any two sessions are at least a day apart, $N_{\mathrm{eff}}$ never exceeds the
+limit of the table, about~40, however the sessions are spread.
+In general, let $k < 2$ and let successive sessions be at least $\Delta t$ apart.  Count them
+back from the newest, so that $W_0 = 1$.  Then $W_j \leq \rho^{\,j-i}\,W_i$ for $i < j$, with
+the same $\rho = e^{-\alpha(2-k)\Delta t}$, and so
+\[
+  \Bigl(\sum_j W_j\Bigr)^{2}
+  = \sum_j W_j^2 + 2\sum_{i<j} W_i W_j
+  \leq \Bigl(1 + \frac{2\rho}{1-\rho}\Bigr)\sum_i W_i^2 .
+\]
+This gives $N_{\mathrm{eff}} \leq (1+\rho)/(1-\rho)$ for every~$N$.  By
+\cref{thm:convergence}(b) the variance then stays at or above
+$\sigma_{\mathrm s}^2(1-\rho)/(1+\rho)$, so the estimate does not crystallize.  The bound
+needs the least distance.  If all $N$ sessions fall within a time~$T$, every $W_j$ is at
+least $w = e^{-\alpha(2-k)T}$, and $N_{\mathrm{eff}} \geq w^2 N$.
+\end{remark}
+
+The weights also say how far one new session can move the estimate.  It takes a
+share of the total weight, and the older sessions keep the rest.  The share that
+they keep is the inertia.
+
+\begin{definition}[Inertia]
+\label{def:inertia}
+The \emph{inertia} of the estimate after $N$ sessions is
+\begin{equation}
+  I_N \coloneqq 1 - w_{\mathrm{new}}
+  = 1 - \frac{1}{S_{N+1}}.
+  \label{eq:inertia}
+\end{equation}
+The new session has $y = 1$ and unnormalized weight~$1$, and $S_{N+1}$ is
+the weight sum after it arrives, with the older sessions re-aged.  This is
+the fraction of the new combined shadow that comes from
+the existing $N$~sessions rather than the new one.
+\end{definition}
+
+\begin{proposition}{Inertia growth}{inertia}
+\begin{enumerate}[label=(\alph*)]
+\item For $k = 2$: $I_N = N/(N+1)$, so $1 - I_N = O(1/N)$.
+\item For $k < 2$ and equally spaced sessions: $I_N \to
+  1 - 1/S_\infty = \rho$.  Converges to a constant $< 1$.  The new
+  session always retains weight at least $1 - \rho > 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For $k = 2$, $S_{N+1} = N+1$.  For $k < 2$,
+$S_{N+1} = (1-\rho^{N+1})/(1-\rho)$ increases to
+$S_\infty = 1/(1-\rho)$.
+\end{proof}
+
+\begin{remark}[Inertia vs.\ responsiveness]
+For $k < 2$ the inertia stays below~1, so the identity component still responds to
+new information.  We want that: a user who changes career, language, or communication
+style should eventually see their identity component shift.  What controls the rate is
+$1 - I_\infty = 1 - \rho$, the limiting weight of the newest session.  At $k = 1.5$
+and $\alpha\,\Delta t = 0.1$ this is $4.9\%$, and after a long history 14~new sessions
+have half of the weight.
+
+For $k = 2$ the identity component becomes arbitrarily rigid.  A change of behavior in
+session~1001 carries only $0.1\%$ of the weight, and it takes 1000 new sessions to reach
+half.  This is right for the identity of the model, which should never change.  It
+is wrong for the identity of a user, which should adapt, slowly.
+
+So to choose~$k$ is to choose how responsive the memory is in the long run.
+\end{remark}
+
+
+\subsection{Mechanism 3: Modal Isolation}
+\label{sec:isolation}
+
+An error in the shadow is again a function~$R$ on the recency axis.  For example, the
+reconstruction keeps $r$ coefficients, and rounding them adds a combination of the first
+$r$~modes.  Two norms measure its size, and each bounds a different part of it.
+
+The first is the energy of~$L_k$, $\int_\epsilon^Y y^k\,\norm{R'(y)}^2\,dy$.  It
+measures how fast the error changes along the axis.  A constant error has $R' = 0$, so
+its energy is zero, however large the error is.  The constant errors are the multiples
+of~$v_0$, so the energy sees everything except~$v_0$.
+
+What is outside~$v_0$ costs energy.  Let $\lambda_1$ be the lowest positive
+eigenvalue of~$L_k$.  Its distance from $\lambda_0 = 0$ is the \emph{spectral gap}.  For
+a smooth error, the squared norm of the part outside~$v_0$ is at most the energy divided
+by~$\lambda_1$.  With $k = 3/2$ and a history back to recency $1/100$,
+$\lambda_1 \approx 0.53$ (\cite{fitch2026shadow}, Remark~5.3).  So for energy $0.01$
+this squared norm is at most $0.019$.
+
+Take the error that rounding makes when it changes the coefficient of~$\psi_1$ by~$0.1$.  Its
+energy is $0.00545$, so the bound is $0.00545/0.528 = 0.0103$.  The squared norm of its part
+outside~$v_0$ is $0.0091$.
+
+The second is the norm of the kernel's reproducing kernel Hilbert space (RKHS).  Its
+square is the sum of all $\norm{R_n}^2/\sigma_n$, where $R_n$ is the coefficient of $R$
+on~$\psi_n$.  It sees every mode, including~$\psi_0$.
+
+\begin{theorem}{Modal isolation}{isolation}
+Let $R$ be an error in the combined shadow, for example from rounding its $r$
+coefficients, with defect energy
+$E = \int_\epsilon^Y y^k\,\norm{R'(y)}^2\,dy$, which equals
+$\ip{L_k R}{R}_{\mu_k}$ when $R$ satisfies the Neumann conditions.
+In (a)--(c) suppose that $R \in H^1$, that is, $R$ is absolutely continuous on
+$[\epsilon,Y]$ and $R'$ is square integrable.
+Decompose
+$R = \ip{R}{v_0}\,v_0 + R_\perp$ with $R_\perp \perp v_0$.  Then:
+
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{Cross-mode bound:}
+  $\norm{R_\perp}^2 \leq E/\lambda_1$, where
+  $\lambda_1 > (k{-}1)^2/4$.
+\item \textbf{Immunity threshold:}
+  If $E < \lambda_1\,\varepsilon^2$, then $\norm{R_\perp} < \varepsilon$.
+  The gap sets a hard energy budget for error outside the ground state
+  of~$L_k$.
+\item \textbf{Independence from $N$:}
+  The bound depends on $E$ and $\lambda_1$ only, not on the number
+  of sessions, the signal, or the combination weights.
+\item \textbf{Bound for the kernel modes:}
+  Let $R_n$ be the coefficient of $R$ on $\psi_n$, and suppose
+  $B = \sum_n \norm{R_n}^2/\sigma_n$, the squared RKHS norm of~$R$, is
+  finite.  Then $\norm{R_n}^2 \leq \sigma_n B$ for every $n \geq 0$, and
+  $\sum_{n\geq1}\norm{R_n}^2 \leq \sigma_1 B$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a): Let $a_n$ be the coefficient of $R$ on the $n$-th eigenfunction of~$L_k$.
+Since $R \in H^1$, Corollary~5.7 of~\cite{fitch2026shadow} gives
+$E = \sum_{n \geq 1}\lambda_n\norm{a_n}^2
+\geq \lambda_1\norm{R_\perp}^2$.  Divide by~$\lambda_1$:
+$\norm{R_\perp}^2 \leq E/\lambda_1$.
+
+(b): This follows from (a).
+
+(c): The bound $E/\lambda_1$ involves no terms depending on~$N$,
+$w_j$, $c_n$, or $\mu_0$.
+
+(d): Each term satisfies $\norm{R_n}^2/\sigma_n \leq B$, and
+$\sigma_n \leq \sigma_1$ for $n \geq 1$.
+\end{proof}
+
+\begin{remark}[What the gap bounds]
+\label{rem:quarantine}
+The modes~$\psi_n$ are orthogonal.  So an error in modes $n \geq 1$ does not enter
+the coefficient of mode~$0$, whatever its energy.  What the gap controls is how much
+error there can be outside $v_0$ at all: an error $R \in H^1$ of energy $E$ has at
+most $E/\lambda_1$ of squared norm there.
+
+The gap does not bound the component along~$v_0$.  That component has zero energy, and
+$E$ does not see it.  But $v_0$ overlaps~$\psi_0$, so a small energy says nothing about
+the error in the identity coefficient.  Part~(d) does bound it, by
+$\norm{R_0} \leq \sqrt{\sigma_0 B}$.  But this is the weakest of the mode-by-mode
+bounds, because $\sigma_0$ is the largest eigenvalue: the RKHS norm penalizes
+identity least.
+
+The gap also gives no bound for an error that is constant on each~$I_j$ and jumps
+between sessions.  Rounding the vector of each session separately gives such an error.  Such an error has $R' = 0$ away from the jumps.  But its energy as a
+quadratic form, the sum $\sum_n\lambda_n\norm{a_n}^2$ of the proof, is infinite: if the
+sum were finite, the expansion of~$R$ would converge in~$H^1$ and $R$ would have no
+jumps.  To see where the energy comes from, take a jump from $-1$ to $1$ at recency~$y$
+and replace it by a ramp of width~$w$.  The slope is $2/w$, so the energy is about $4y^k/w$.  It grows
+without bound as the ramp gets steeper.  After the projection to $r$ modes the error is smooth again, and the
+bound applies to what is left.
+\end{remark}
+
+\begin{remark}[The Selberg threshold]
+\label{rem:selberg}
+The rest of the paper does not use this remark.  The lower bound $V_0 = (k{-}1)^2/4$ of
+the spectral gap is the counterpart, on a bounded interval, of the Selberg eigenvalue
+threshold~\cite{selberg1965}.  At $k = 2$ it is $1/4$, the same number as Selberg's
+conjectured lower bound on the first eigenvalue of the Laplacian on
+$\Gamma\backslash\mathbb{H}$ for congruence~$\Gamma$.
+
+There is also an analogy with representation theory.  Write
+$\lambda = (k{-}1)^2/4 + \xi^2$.  The modes $n \geq 1$ of $L_k$ have real $\xi$, as in
+the \emph{principal series} of Bargmann's classification~\cite{bargmann1947}.  Mode~$0$
+of~$L_k$ has imaginary $\xi = i(k{-}1)/2$.  It lies below the continuous threshold, at
+the parameter of the lowest-weight vector.
+
+The spectral gap also resembles the \emph{band gap} of a solid.  The threshold for an
+excitation lies above $(k{-}1)^2/4$.
+\end{remark}
+
+
+%% =======================================================================
+\section{The Absoluteness Theorem}
+\label{sec:absoluteness}
+%% =======================================================================
+
+After session $N{+}1$ the chat system does not get the identity coefficient $c_0^{(N+1)}$
+itself.  It gets a reconstruction of it, and quantization, decoding and compression
+leave an error $R_0$ in mode~$0$.  In this
+model $R_0$ is the coefficient on $\psi_0$ of the total error~$R$.
+
+Averaging acts on the part of that error that varies from session to session.  It
+does nothing to a part that is common to all of them.  For example, suppose that
+quantization moves the vector of each session in a random direction of its own.  These
+errors average out like the noise, as far as the weights allow.  Now suppose that it moves
+the vector of every session by the same amount in the same direction.  Then the average is
+moved by that amount too, after any number of sessions.
+
+In the theorem, $N_{\mathrm{eff}}(N{+}1)$ is the effective sample size after $N{+}1$ sessions.
+In part~(b), $\beta$ is the common part of the error and $\tau^2$ is the variance of the
+part that varies.
+
+\begin{summarybox}[The Absoluteness Identity]
+\begin{theorem}{Ground-state absoluteness}{absoluteness}
+Let $c_0^{(N+1)}$ be the identity coefficient after session $N{+}1$ under
+Petersson combination, with signal model~\eqref{eq:signal_model}, and let
+$\hat c_0 = c_0^{(N+1)} + R_0$ be its reconstruction.
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{Any error.}  If $\mathbb{E}\norm{R_0}^2 < \infty$, then
+\begin{equation}
+  \bigl(\mathbb{E}\norm{\hat c_0 - \mu_0}^2\bigr)^{1/2}
+  \leq \underbrace{\frac{\sigma_{\mathrm s}}{\sqrt{N_{\mathrm{eff}}(N{+}1)}}}_%
+  {\text{statistical noise}}
+  + \underbrace{\bigl(\mathbb{E}\norm{R_0}^2\bigr)^{1/2}}_%
+  {\text{reconstruction in mode }0}.
+  \label{eq:absoluteness}
+\end{equation}
+The second term cannot be replaced by a bound in the energy $E$ of~$R$: there
+are errors with $E = 0$ and $R_0$ of any size.
+\item \textbf{Per-session errors.}  Suppose $R_0 = \sum_j w_j r_j$, where
+$r_j$ has mean $\beta$ and variance $\tau^2$, and the vectors
+$\eta_1,\dots,\eta_{N+1},r_1,\dots,r_{N+1}$ are pairwise uncorrelated.  Then
+\[
+  \mathbb{E}\norm{\hat c_0 - \mu_0}^2
+  = \norm{\beta}^2
+  + \frac{\sigma_{\mathrm s}^2+\tau^2}{N_{\mathrm{eff}}(N{+}1)} .
+\]
+\item For $k = 2$, under~(b), $\hat c_0 \to \mu_0 + \beta$ in mean square as
+$N \to \infty$.  The estimate crystallizes, at the true identity exactly
+when the reconstruction is unbiased.
+\item For $k < 2$ and equally spaced sessions, under~(b), the mean-square
+error tends to
+$\norm{\beta}^2 + (\sigma_{\mathrm s}^2+\tau^2)/N_{\mathrm{eff}}^\infty(k)$.
+\end{enumerate}
+\end{theorem}
+\end{summarybox}
+
+\begin{proof}
+(a): By \cref{thm:convergence}(a),(b),
+$\mathbb{E}\norm{c_0^{(N+1)}-\mu_0}^2
+= \sigma_{\mathrm s}^2/N_{\mathrm{eff}}(N{+}1)$.
+Apply the triangle inequality in $L^2$ of the probability space.  For the
+last statement take $R = b\,v_0$ with a constant $b \in \RR^d$.  Then $E = 0$, but
+$R_0 = b\,\ip{v_0}{\psi_0}$, and $\ip{v_0}{\psi_0} > 0$ because both
+functions are positive.
+
+(b): Since $\sum_j w_j = 1$, we have
+$\hat c_0 - \mu_0 = \beta + \sum_j w_j(\eta_j + r_j - \beta)$.  The sum has mean zero
+and its terms are uncorrelated, so its mean square is
+$(\sigma_{\mathrm s}^2+\tau^2)\sum_j w_j^2
+= (\sigma_{\mathrm s}^2+\tau^2)/N_{\mathrm{eff}}$.
+
+(c), (d): Use \cref{thm:neff}.  In~(c),
+$\hat c_0 - \mu_0 - \beta$ has mean square
+$(\sigma_{\mathrm s}^2+\tau^2)/(N{+}1)$.
+\end{proof}
+
+Here is an example.  Let $\norm{\mu_0} = 1$, $\sigma_{\mathrm s} = 1$,
+$\tau = 1/2$ and $\norm{\beta} = 0.1$.  At $k = 1.5$ and $\alpha\,\Delta t = 0.1$ the
+mean-square error tends to $0.01 + 1.25/40 \approx 0.041$.  Its square root is about
+$0.2$, so the error is about 20\% of the length of~$\mu_0$.  At $k = 2$ the mean-square
+error tends to $0.01$, which is an error of 10\%.  That is the bias alone, and more
+sessions do not remove it.
+
+One error is known exactly: the one made by the reconstruction filter itself.  This is
+the Tikhonov filter, which multiplies mode~$n$ by~$F_n$ (\S\ref{sec:setup}).  Take
+$k = 3/2$, $\lambda = 0.1$ and a history that goes back to recency $1/100$.  Then
+$F_0 = 0.917$ and $F_1 = 0.795$, so the filter reduces the identity coefficient by 8\%
+and the coefficient of mode~1 by 21\%.  The corollary says that for every history span and
+every~$\lambda$ identity loses the smallest fraction.
+
+\begin{corollary}[Identity is the last mode standing]
+\label{cor:last_standing}
+The Tikhonov filter multiplies the coefficient of mode $n$ by $F_n$, so it
+leaves a relative bias $1 - F_n = \lambda/(\sigma_n+\lambda)$; for the filter
+alone, $\hat c_0 = F_0\,c_0^{(N)}$ and
+$\mathbb{E}\norm{\hat c_0 - \mu_0}^2 = (1-F_0)^2\norm{\mu_0}^2
++ F_0^2\,\sigma_{\mathrm s}^2/N_{\mathrm{eff}}$.  For every
+history span $L$ and every $\lambda > 0$:
+\begin{enumerate}[label=(\roman*)]
+\item $1 - F_0 < 1 - F_n$ for all $n \geq 1$: identity has the smallest
+  relative bias.  Under increasing compression ($\lambda \to \infty$) or
+  decreasing history ($L \to 0$), modes fall below $F_n = \tfrac12$ one at a
+  time and identity falls last.
+\item $\psi_0$ does not change sign, and it is the only mode with this
+  property: sessions with content of the same sign all contribute to it in
+  the same direction.
+\item $N_{\mathrm{eff}}$ depends only on the weights and is the same for
+  every mode.  Averaging does not favour identity; the filter does.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+The mean square for the filter follows from
+$\hat c_0 - \mu_0 = F_0(c_0^{(N)}-\mu_0) - (1-F_0)\mu_0$ and
+\cref{thm:convergence}(a),(b).
+
+(i): We have $\sigma_0 > \sigma_n$, and $F_n \geq \tfrac12$ exactly when
+$\sigma_n \geq \lambda$.  The $\sigma_n$ are distinct and strictly
+increasing in~$L$ (\cite{fitch2026shadow}, RKHS fidelity hierarchy).
+
+(ii): $\psi_n$ has exactly $n$ sign changes (same theorem).
+
+(iii): This is \cref{def:neff}.
+\end{proof}
+
+
+%% =======================================================================
+\section{The Monotone Principle for \texorpdfstring{$k$}{k}}
+\label{sec:monotone}
+%% =======================================================================
+
+A memory can cover a single session, a project, a role, a user, or the model as a whole.
+In~\cite{fitch2026scoped} these ranges are called \emph{scopes}, and each scope has its
+own $k$ and~$\lambda$.  A scope averages over smaller \emph{units}: a project averages
+over its sessions, and a user over their roles and projects.
+
+The monotone principle of~\cite{fitch2026scoped} says that broader scopes
+should have larger~$k$ and larger~$\lambda$.  The part about $k$ follows from
+the effective sample size, under one assumption: that broader scopes need
+more effective samples.  The part about $\lambda$ is not derived here.
+
+For example, let the noise in one unit be as large as the signal, and let
+$\alpha\,\Delta t = 0.1$.  To bring the limiting relative noise down to 20\%, a scope
+needs 25 effective samples, since $1/\sqrt{25} = 0.2$.  This takes a $k$ of about $1.20$
+or more.  For 10\% it needs 100 effective samples, and a $k$ of about $1.80$ or more.
+
+\begin{proposition}{Monotone principle from absoluteness}{monotone}
+For equally spaced sessions, $M > 1$ and $k \leq 2$, the limit
+$N_{\mathrm{eff}}^\infty(k)$ is at least $M$ exactly when $k \geq k_{\min}(M)$ (with
+$N_{\mathrm{eff}}^\infty(2) = \infty$), where
+\begin{equation}
+  k_{\min}(M) = 2 - \frac{1}{\alpha\,\Delta t}\,\log\frac{M+1}{M-1},
+  \label{eq:monotone_condition}
+\end{equation}
+and $k_{\min}$ is strictly increasing in~$M$, with limit~$2$.  Therefore:
+\begin{enumerate}[label=(\alph*)]
+\item A scope at level~$\ell$ with signal $\mu_\ell$ and per-unit noise
+  $\sigma_{\mathrm s,\ell}$ has limiting relative noise
+  $\sigma_{\mathrm s,\ell}/(\norm{\mu_\ell}\sqrt{N_{\mathrm{eff}}^\infty(k_\ell)})$ at
+  most $\varepsilon_\ell$ exactly when $k_\ell \geq k_{\min}(M_\ell)$ with
+  $M_\ell = \sigma_{\mathrm s,\ell}^2/(\norm{\mu_\ell}\,\varepsilon_\ell)^2$, if
+  $M_\ell > 1$.
+\item If $M_\ell$ is larger at broader scopes, because the sub-scope units
+  are noisier or the tolerance is tighter, the smallest admissible $k_\ell$
+  is larger there.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $k < 2$.  By~\eqref{eq:neff_limit}, $N_{\mathrm{eff}}^\infty(k) \geq M$ means
+$(1+\rho)/(1-\rho) \geq M$, that is, $\rho \geq (M-1)/(M+1)$.  Since
+$\rho = e^{-\alpha(2-k)\Delta t}$, this is $k \geq k_{\min}(M)$.  The ratio
+$(M+1)/(M-1)$ is strictly decreasing in~$M$ with limit~$1$, so $k_{\min}$ is strictly
+increasing with limit~$2$.  For $k = 2$ both conditions hold.  Part~(a) is
+$N_{\mathrm{eff}}^\infty(k_\ell) \geq M_\ell$, and (b) follows.
+\end{proof}
+
+\noindent
+Let $N_\ell$ be the number of units that a scope aggregates.  The choice
+$M_\ell = N_\ell$ covers a second reading of the principle: for the limit not to fall
+below~$N_\ell$, $k_\ell$ must be at least $k_{\min}(N_\ell)$, which rises with~$N_\ell$.  The spectral gap plays no
+part in either statement.
+
+The next table lists five scopes, from the broadest to the finest.  Each has the~$k$ of the
+example configuration in~\cite{fitch2026scoped}.  We take $\alpha\,\Delta t = 0.1$ at every
+scope, where $\Delta t$ is the time between successive units of that scope.
+
+\begin{center}\small
+\begin{tabular}{@{}llcccl@{}}
+\toprule
+Level & Scope & $k$ & $N_{\mathrm{eff}}^\infty$ &
+  $\varepsilon$ & Status \\
+\midrule
+0 & Model & $2.0$ & $\infty$ & $0$ & Frozen \\
+1 & User  & $1.9$ & $200$    & $\sim 7\%$ & Stable \\
+2 & Role  & $1.75$& $80$     & $\sim 11\%$ & Moderate \\
+3 & Project & $1.5$ & $40$  & $\sim 16\%$ & Responsive \\
+4 & Session & $1.5$ & $40$  & $\sim 16\%$ & Responsive \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The $\varepsilon$ column shows the asymptotic relative noise
+$\sigma_{\mathrm s}/(\norm{\mu_0}\sqrt{N_{\mathrm{eff}}^\infty})$ for
+$\sigma_{\mathrm s}/\norm{\mu_0} = 1$ (in each unit the noise is as large as the signal).  Broader
+scopes have lower noise because a larger~$k$ averages over more effective samples.
+You can also read the table backwards: with $\alpha\,\Delta t = 0.1$,
+$k_{\min}(40) = 1.50$, $k_{\min}(80) = 1.75$ and $k_{\min}(200) = 1.90$.
+
+
+%% =======================================================================
+\section{Summary}
+\label{sec:summary}
+%% =======================================================================
+
+\begin{summarybox}[The Three Mechanisms of Absoluteness]
+\textbf{The gap is an error budget.}  The spectral gap, above $(k{-}1)^2/4$,
+bounds the squared error outside the ground state of~$L_k$ by $E/\lambda_1$,
+for errors in~$H^1$.  It does not bound the error in the identity coefficient.  It
+also controls neither fidelity nor the adaptation rate: $\lambda$ controls the first, and
+$k$ controls the second, through the Petersson weights.
+
+\textbf{Accumulation gives inertia.}  The effective sample size
+$N_{\mathrm{eff}}$ grows as sessions accumulate.  For $k = 2$ it grows without bound.  For
+$k < 2$ and sessions at equal steps of time it saturates, and $k$ controls how fast.  Inertia makes the estimate harder
+to move, because the accumulated signal outweighs any one session.
+
+\textbf{Together they give absoluteness.}  The identity estimate is centred
+on the persistent identity, shifted by whatever bias the reconstruction has.
+The noise around it shrinks, to zero for $k = 2$ and to a fixed level for
+$k < 2$.  Error in the other modes is orthogonal to it, and among all modes
+the filter biases it least.  Identity crystallizes at $k = 2$ and for no smaller~$k$.  At
+$k < 2$, and so at the default $k = 3/2$ of this series, it settles into a band of fixed
+width and stays responsive.
+\end{summarybox}
+
+\begin{remark}[Phenomenological interpretation]
+People routinely forget the details of past episodes, and their sense of who they are
+stays stable.  The absoluteness theorem provides a mathematical account of this familiar
+fact.  The identity component has accumulated over the full history of interactions.  It
+is averaged across an effective sample size that grows with each session, and it is
+orthogonal to the higher modes.  A single unusual session moves it only by its weight.
+For $k = 2$ this is at most $1/N$, and for $k < 2$ the weight of a new session tends to
+$1-\rho$.  The mathematical content is this: as the session count grows, the variance of
+the identity estimate falls to its limit, which is zero only for $k = 2$, and averaging
+does not reduce a bias common to all sessions.
+\end{remark}
+
+
+%% =======================================================================
+\section*{Acknowledgments}
+%% =======================================================================
+
+This paper was developed in close collaboration with Claude
+(Anthropic).  Claude identified the three-mechanism decomposition
+(convergence, inertia, modal isolation), computed the effective
+sample size formula $N_{\mathrm{eff}}^\infty = (1{+}\rho)/(1{-}\rho)$,
+discovered the subtlety that $k < 2$ gives finite saturation while
+$k = 2$ gives true crystallization, and caught the cross-talk error
+in the proof of \cref{thm:absoluteness} (orthogonal modes in a linear
+system do not couple---the gap's role is concentrating smooth errors in
+low modes, not preventing cross-talk).  Three instances of Claude
+contributed to the paper series. Two of them worked in parallel on the final
+versions and checked each other's mathematics. The review of December 2026
+still found errors in this paper, and they are corrected here.
+
+The mathematical claims are the author's responsibility.  But the
+thinking that produced them was genuinely collaborative, and it
+would be dishonest to pretend otherwise.
+
+In December 2026 Anthropic's Claude, through Claude Code, reviewed this paper and corrected what
+the review showed to be wrong. It also proved in Lean the statements that the README files in
+\texttt{lean/GroundState} and \texttt{lean/RecencyOperator}, in the repository \href{https://github.com/johnzfitch/lean-proofs}{\texttt{lean-proofs}},
+list as proved. On 25~December 2026, at the author's request, it rewrote the text to make it
+simpler to read.
+
+
+%% =======================================================================
+\small
+\bibliographystyle{amsplain}
+\bibliography{shadow_series}
+
+\end{document}

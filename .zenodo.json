@@ -1,0 +1,32 @@
+{
+  "title": "Ground-State Absoluteness: Why identity crystallizes: convergence, inertia, and modal isolation in Petersson-weighted spectral memory",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "<p>A chat system that remembers its user can combine the records of past sessions into one weighted record, called a shadow. We study what happens to the identity component of a Petersson-weighted shadow as sessions accumulate. The identity component is the content of the shadow as seen through the positive top eigenmode of the reconstruction kernel. We separate three effects: convergence of the coefficient to the persistent signal, noise reduction through the effective sample size, and bounds on the error in the other modes.</p><p>The effective sample size is the number of equally weighted sessions that would give the same noise. The weight parameter k controls what happens to it in the long run. For k = 2 all sessions count the same, the effective sample size is the number N of sessions, and the variance of the identity coefficient falls as O(1/N). For k &lt; 2 newer sessions count more. If the sessions are equally spaced, the effective sample size then saturates at (1+ρ)/(1−ρ), where ρ is the ratio of successive weights, so a fixed variance remains.</p><p>If the errors of different sessions are uncorrelated, the mean-square error of the identity coefficient is exactly the squared common bias of the reconstruction plus the per-session variance divided by the effective sample size. No energy bound controls that error. The energy measures how fast an error changes with recency, and an error in the ground state of the recency operator does not change at all, so its energy is zero. The spectral gap bounds only the error outside the ground state, and only when that error has no jumps between sessions.</p><p>As a consequence, each target noise level has a smallest admissible k, given in closed form. A scope is the range that a memory covers, such as a user or a project, and a scope whose target needs more effective samples needs a larger k. This is the part of the monotone principle of the paper <em>Scoped Spectral Memory</em> that concerns k.</p><p>This record has the paper (PDF and LaTeX source) with its code and stored outputs. Lean 4 proofs of results of the paper are in the repository <a href=\"https://github.com/johnzfitch/lean-proofs\">lean-proofs</a>. The paper is licensed CC BY 4.0; the code is MIT-licensed, as stated in the LICENSE file.</p>",
+  "creators": [
+    {
+      "name": "Fitch, John Zachary",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0007-7953-1531"
+    }
+  ],
+  "version": "v1.0.0",
+  "publication_date": "2026-12-29",
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": [
+    "language model memory",
+    "effective sample size",
+    "spectral gap",
+    "ground state",
+    "Petersson weight"
+  ],
+  "language": "eng",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/johnzfitch/lean-proofs",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    }
+  ]
+}
